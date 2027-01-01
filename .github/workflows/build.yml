@@ -1,16 +1,13 @@
 name: Build release APK
 
-"on":
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
+"on": [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Build signed release APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
