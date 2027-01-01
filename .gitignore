@@ -20,4 +20,5 @@ local.properties
 *.apk
 *.aar
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 app/build/outputs/

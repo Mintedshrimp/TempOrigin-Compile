@@ -24,7 +24,10 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK components
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Fetch AOSP test key
         shell: bash
@@ -44,7 +47,9 @@ jobs:
         env:
           AOSP_SIGNING_STORE_FILE: ${{ runner.temp }}/aosp-testkey.p12
           AOSP_SIGNING_STORE_PASSWORD: aosp-testkey
-        run: ./gradlew --no-daemon assembleRelease
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleRelease
         
       - name: Verify APK signature
         run: "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
