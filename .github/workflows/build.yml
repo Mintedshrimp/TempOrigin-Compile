@@ -1,6 +1,6 @@
 name: Build release APK
 
-on:
+"on":
   push:
     branches: [main]
   pull_request:
