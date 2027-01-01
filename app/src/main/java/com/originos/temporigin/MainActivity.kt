@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListe
             
             // Reactive states from SharedPreferences
             var appTheme by remember { mutableStateOf(prefs.getString("theme", "auto") ?: "auto") }
-            var appLang by remember { mutableStateOf(prefs.getString("lang", "ru") ?: "ru") }
+            var appLang by remember { mutableStateOf(prefs.getString("lang", "en") ?: "en") }
             
             val systemDark = isSystemInDarkTheme()
             val darkTheme = when (appTheme) {
@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListe
                     if (key == "theme") {
                         appTheme = prefs.getString("theme", "auto") ?: "auto"
                     } else if (key == "lang") {
-                        appLang = prefs.getString("lang", "ru") ?: "ru"
+                        appLang = prefs.getString("lang", "en") ?: "en"
                     }
                 }
                 prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -102,9 +102,9 @@ class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListe
     override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
         if (requestCode == 1001) {
             if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "Разрешение Shizuku предоставлено!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getLoc(this, LocString.SHIZUKU_PERMISSION_GRANTED_TOAST), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(this, "Разрешение Shizuku отклонено", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getLoc(this, LocString.SHIZUKU_PERMISSION_DENIED_TOAST), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -152,11 +152,11 @@ fun isDsuInstalledRobust(context: Context): Boolean {
 }
 
 // Copy to clipboard helper
-fun copyToClipboard(context: Context, text: String, label: String = "Команда") {
+fun copyToClipboard(context: Context, text: String, label: String = "Command") {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     val clip = ClipData.newPlainText("DSU ADB", text)
     clipboard.setPrimaryClip(clip)
-    Toast.makeText(context, "$label скопирована в буфер обмена!", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, "$label ${getLoc(context, LocString.COPY_CLIPBOARD_TOAST)}", Toast.LENGTH_SHORT).show()
 }
 
 // Multi-language strings database
@@ -222,6 +222,24 @@ enum class LocString(val ru: String, val en: String) {
         "If you want to delete the created second system and free up memory, tap the button below."
     ),
     DSU_WIPE_BTN("🧹 Удалить созданную DSU", "🧹 Delete Staged DSU"),
+    SHIZUKU_PERMISSION_GRANTED_TOAST("Разрешение Shizuku предоставлено!", "Shizuku permission granted!"),
+    SHIZUKU_PERMISSION_DENIED_TOAST("Разрешение Shizuku отклонено", "Shizuku permission denied"),
+    COPY_INSTALL_LABEL("Команда установки", "Install Command"),
+    COPY_LAUNCH_LABEL("Команда запуска", "Launch Command"),
+    COPY_WIPE_LABEL("Команда удаления", "Delete Command"),
+    COPY_CLIPBOARD_TOAST("скопирована в буфер обмена!", "copied to clipboard!"),
+    SHIZUKU_START_HINT("Пожалуйста, запустите менеджер Shizuku на вашем телефоне для выдачи разрешений.", "Please start the Shizuku manager on your phone to grant permissions."),
+    YES("Да", "Yes"),
+    NO("Нет", "No"),
+    GB("ГБ", "GB"),
+    DSU_LAUNCH_SUCCESS("DSU успешно запущен через Shizuku!", "DSU launched successfully via Shizuku!"),
+    DSU_LAUNCH_ERROR("Ошибка запуска", "Launch error"),
+    DSU_EXIT_CODE("код", "exit code"),
+    SHIZUKU_PERMISSION_REQUEST("Предоставьте разрешение Shizuku", "Grant Shizuku permission"),
+    SHIZUKU_IPC_ERROR("Ошибка IPC Shizuku", "Shizuku IPC error"),
+    DSU_WIPE_SUCCESS("DSU успешно сброшен и удален!", "DSU successfully wiped and deleted!"),
+    DSU_WIPE_ERROR("Ошибка очистки DSU", "DSU wipe error"),
+    SHIZUKU_WIPE_IPC_ERROR("Ошибка IPC Shizuku при удалении", "Shizuku IPC error while deleting"),
     
     ABOUT_SETTINGS("Настройки и О программе", "Settings & About App"),
     SELECT_THEME("Тема оформления:", "App Theme:"),
@@ -262,7 +280,7 @@ enum class LocString(val ru: String, val en: String) {
 // Dynamic localized string provider
 fun getLoc(context: Context, string: LocString): String {
     val prefs = context.getSharedPreferences("dsu_helper_prefs", Context.MODE_PRIVATE)
-    val lang = prefs.getString("lang", "ru") ?: "ru"
+    val lang = prefs.getString("lang", "en") ?: "en"
     return if (lang.equals("en", ignoreCase = true)) string.en else string.ru
 }
 
@@ -447,7 +465,7 @@ fun OriginDsuApp() {
             confirmButton = {
                 Button(
                     onClick = {
-                        copyToClipboard(context, adbInstallCommand, "Команда установки")
+                        copyToClipboard(context, adbInstallCommand, getLoc(context, LocString.COPY_INSTALL_LABEL))
                         showDialog = false
                     }
                 ) {
@@ -485,7 +503,7 @@ fun OriginDsuApp() {
                             )
                         }
                         Button(
-                            onClick = { copyToClipboard(context, adbInstallCommand, "Команда запуска") },
+                            onClick = { copyToClipboard(context, adbInstallCommand, getLoc(context, LocString.COPY_LAUNCH_LABEL)) },
                             modifier = Modifier.fillMaxWidth().height(36.dp),
                             shape = RoundedCornerShape(8.dp)
                         ) {
@@ -506,7 +524,7 @@ fun OriginDsuApp() {
                             )
                         }
                         Button(
-                            onClick = { copyToClipboard(context, adbWipeCommand, "Команда удаления") },
+                            onClick = { copyToClipboard(context, adbWipeCommand, getLoc(context, LocString.COPY_WIPE_LABEL)) },
                             modifier = Modifier.fillMaxWidth().height(36.dp),
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -605,11 +623,7 @@ fun ShizukuPermissionCard(
                 }
             } else {
                 Text(
-                    text = if (loc(LocString.LANG_RU) == "Русский") {
-                        "Пожалуйста, запустите менеджер Shizuku на вашем телефоне для выдачи разрешений."
-                    } else {
-                        "Please start the Shizuku manager on your phone to grant permissions."
-                    },
+                    text = loc(LocString.SHIZUKU_START_HINT),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -756,7 +770,7 @@ fun InfoCard(
             )
             InfoRow(
                 loc(LocString.DYNAMIC_PARTITIONS),
-                if (hasDynamicPartitions) "Да" else "Нет",
+                if (hasDynamicPartitions) loc(LocString.YES) else loc(LocString.NO),
                 valueColor = if (hasDynamicPartitions) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
             )
         }
@@ -837,7 +851,7 @@ fun SettingsCard(
                 ) {
                     Text(text = loc(LocString.USERDATA_SIZE), style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        text = "${userdataGb.toInt()} ГБ",
+                        text = "${userdataGb.toInt()} ${loc(LocString.GB)}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -1080,20 +1094,20 @@ fun launchDsu(
                 
                 val exitCode = process.waitFor()
                 if (exitCode == 0) {
-                    Toast.makeText(context, "DSU успешно запущен через Shizuku!", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, getLoc(context, LocString.DSU_LAUNCH_SUCCESS), Toast.LENGTH_LONG).show()
                     return
                 } else {
-                    val errMsg = stderr.trim().ifEmpty { stdout.trim().ifEmpty { "код $exitCode" } }
-                    Toast.makeText(context, "Ошибка запуска: $errMsg", Toast.LENGTH_LONG).show()
+                    val errMsg = stderr.trim().ifEmpty { stdout.trim().ifEmpty { "${getLoc(context, LocString.DSU_EXIT_CODE)} $exitCode" } }
+                    Toast.makeText(context, "${getLoc(context, LocString.DSU_LAUNCH_ERROR)}: $errMsg", Toast.LENGTH_LONG).show()
                 }
             } else {
                 Shizuku.requestPermission(1001)
-                Toast.makeText(context, "Предоставьте разрешение Shizuku", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, getLoc(context, LocString.SHIZUKU_PERMISSION_REQUEST), Toast.LENGTH_SHORT).show()
                 return
             }
         }
     } catch (e: Exception) {
-        Toast.makeText(context, "Ошибка IPC Shizuku: ${e.message}", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, "${getLoc(context, LocString.SHIZUKU_IPC_ERROR)}: ${e.message}", Toast.LENGTH_LONG).show()
     }
     
     // Fallback to permission warning dialog
@@ -1137,20 +1151,20 @@ fun wipeDsu(
                 
                 val exitCode = process.waitFor()
                 if (exitCode == 0) {
-                    Toast.makeText(context, "DSU успешно сброшен и удален!", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, getLoc(context, LocString.DSU_WIPE_SUCCESS), Toast.LENGTH_LONG).show()
                     onWipeComplete()
                     return
                 } else {
-                    val errMsg = stderr.trim().ifEmpty { stdout.trim().ifEmpty { "код $exitCode" } }
-                    Toast.makeText(context, "Ошибка очистки DSU: $errMsg", Toast.LENGTH_LONG).show()
+                    val errMsg = stderr.trim().ifEmpty { stdout.trim().ifEmpty { "${getLoc(context, LocString.DSU_EXIT_CODE)} $exitCode" } }
+                    Toast.makeText(context, "${getLoc(context, LocString.DSU_WIPE_ERROR)}: $errMsg", Toast.LENGTH_LONG).show()
                 }
             } else {
                 Shizuku.requestPermission(1001)
-                Toast.makeText(context, "Предоставьте разрешение Shizuku", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, getLoc(context, LocString.SHIZUKU_PERMISSION_REQUEST), Toast.LENGTH_SHORT).show()
                 return
             }
         }
     } catch (e: Exception) {
-        Toast.makeText(context, "Ошибка IPC Shizuku при удалении: ${e.message}", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, "${getLoc(context, LocString.SHIZUKU_WIPE_IPC_ERROR)}: ${e.message}", Toast.LENGTH_LONG).show()
     }
 }

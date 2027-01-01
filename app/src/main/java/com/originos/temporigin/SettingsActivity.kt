@@ -39,7 +39,7 @@ class SettingsActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultL
             
             // Reactive states from SharedPreferences
             var appTheme by remember { mutableStateOf(prefs.getString("theme", "auto") ?: "auto") }
-            var appLang by remember { mutableStateOf(prefs.getString("lang", "ru") ?: "ru") }
+            var appLang by remember { mutableStateOf(prefs.getString("lang", "en") ?: "en") }
             
             val systemDark = isSystemInDarkTheme()
             val darkTheme = when (appTheme) {
@@ -56,7 +56,7 @@ class SettingsActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultL
                     if (key == "theme") {
                         appTheme = prefs.getString("theme", "auto") ?: "auto"
                     } else if (key == "lang") {
-                        appLang = prefs.getString("lang", "ru") ?: "ru"
+                        appLang = prefs.getString("lang", "en") ?: "en"
                     }
                 }
                 prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -95,9 +95,9 @@ class SettingsActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultL
     override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
         if (requestCode == 1001) {
             if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "Разрешение Shizuku предоставлено!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getLoc(this, LocString.SHIZUKU_PERMISSION_GRANTED_TOAST), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(this, "Разрешение Shizuku отклонено", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getLoc(this, LocString.SHIZUKU_PERMISSION_DENIED_TOAST), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -171,7 +171,7 @@ fun SettingsScreen(
                     try {
                         Shizuku.requestPermission(1001)
                     } catch (e: Exception) {
-                        Toast.makeText(context, "Ошибка запроса: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "${getLoc(context, LocString.SHIZUKU_IPC_ERROR)}: ${e.message}", Toast.LENGTH_SHORT).show()
                     }
                 }
             )
