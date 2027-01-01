@@ -1,93 +1,103 @@
-# 📱 TempOrigin
+# TempOrigin
 
-**TempOrigin** — это мощная и легковесная утилита для Android, созданная специально для смартфонов Vivo и iQOO под управлением **OriginOS** (поддерживает OriginOS 6, Android 13, 14 и 15+). 
+**TempOrigin** is a lightweight Android utility built for Vivo and iQOO devices running **OriginOS**. It supports OriginOS 6 and Android 13, 14, and 15+.
 
-Приложение позволяет в один клик разворачивать **вторую изолированную систему** прямо на вашем телефоне с помощью системного механизма Google DSU (Dynamic System Update), используя оригинальный системный раздел устройства и выделяя под него защищенную виртуальную память (от 2 до 64 ГБ).
-
----
-
-## 🌟 Основные возможности
-
-*   **⚡ Мгновенный запуск DSU**: Не требует скачивания тяжелых образов GSI. Система монтирует текущий системный раздел `/system` как "только чтение", создавая чистый виртуальный `/data` раздел. Вы получаете абсолютно чистую OriginOS без потери данных основной системы.
-*   **🛠️ Интеграция с Shizuku**: Автоматический запуск DSU через привилегированный шелл без использования ПК или Root-прав.
-*   **⚙️ Отдельное окно настроек (`SettingsActivity`)**: Полноценный экран управления параметрами (тема, язык, права Shizuku), разгружающий главный экран.
-*   **🎨 Динамический дизайн Material You**: Приложение использует современные гайдлайны Material 3, автоматически окрашиваясь в цвета обоев вашего рабочего стола.
-*   **✨ Микро-анимации**: Плавные переходы цветов и scale-pop эффекты (1.05x) при выборе настроек.
-*   **🌐 Реактивная локализация**: Моментальный перевод интерфейса (Русский / Английский) прямо «на лету» без перезахода в приложение.
-*   **🔍 Обход ограничений SELinux (Android 13+)**: Умная функция `isDsuInstalledRobust` опрашивает `gsi_tool status` напрямую через контекст Shizuku, гарантируя корректное определение установленного DSU вопреки системным запретам.
-*   **💻 ADB-инструменты**: Для пользователей без Shizuku приложение генерирует и копирует готовые команды запуска и удаления DSU для ручного ввода.
+The app uses Google's Dynamic System Update (DSU) mechanism to start a second isolated system on the device with one tap. It uses the current read-only system partition and allocates protected virtual storage from 2 to 64 GB.
 
 ---
 
-## 📐 Архитектура проекта
+## Features
 
-Приложение написано на **Kotlin** с использованием декларативного фреймворка **Jetpack Compose** в модульной структуре:
+- **Fast DSU launch:** No large GSI images are required. The app mounts the existing `/system` partition as read-only and creates a clean virtual `/data` partition.
+- **Shizuku integration:** DSU can be started through a privileged shell without a PC or permanent root access.
+- **Separate settings screen:** `SettingsActivity` provides theme, language, and Shizuku permission controls.
+- **Material You design:** The interface follows Material 3 and adapts to the device wallpaper colors.
+- **Micro-animations:** The app uses smooth color transitions and 1.05x scale-pop effects for settings selections.
+- **Live localization:** The interface can switch between Russian and English without restarting the app.
+- **SELinux restriction support on Android 13+:** The `isDsuInstalledRobust` function checks `gsi_tool status` through the Shizuku context for reliable DSU status detection.
+- **ADB tools:** Without Shizuku, the app generates and copies ready-to-use commands for starting and removing DSU.
 
-```
-[MainActivity] (Основной экран)
-   ├── InfoCard (Информация о системе, API, статусе DSU)
-   ├── SettingsCard (Выбор размера изолированной памяти и имени слота)
-   ├── InstalledDsuBox (Карточка управления установленной DSU — запуск/удаление)
-   └── TopBar (Ярлык быстрого перехода в настройки через Intent)
+---
+
+## Project architecture
+
+The application uses **Kotlin** and **Jetpack Compose**:
+
+```text
+[MainActivity]
+  ├── InfoCard
+  ├── SettingsCard
+  ├── InstalledDsuBox
+  └── TopBar
           │
           ▼
-[SettingsActivity] (Экран настроек)
-   ├── ShizukuPermissionCard (Интерактивное управление правами Shizuku)
-   └── SettingsAndAboutCard (Тонкая настройка темы, языка, ссылки на TG автора)
+[SettingsActivity]
+  ├── ShizukuPermissionCard
+  └── SettingsAndAboutCard
 ```
 
 ---
 
-## 🚀 Инструкция по компиляции (Сборка с нуля)
+## Building the APK
 
-Репозиторий содержит сборочный скрипт `build_apk.sh`, который автоматически разворачивает Gradle, скачивает нужные Build-Tools для Android SDK 34 и компилирует APK.
+The repository includes `build_apk.sh`, which installs Gradle and the required Android SDK components before compiling the app.
 
-### Способ 1: Автоматическая сборка (Рекомендуется)
-Просто запустите скрипт в терминале Linux:
+### Automatic build
+
+Run the script from a Linux terminal:
+
 ```bash
 chmod +x build_apk.sh
 ./build_apk.sh
 ```
-Скрипт скомпилирует оптимизированный релизный APK-файл и сохранит его по пути:
-`app/build/outputs/apk/release/app-release.apk`
 
-### Способ 2: Ручная сборка через Gradle
-1. Установите JDK 17 (или выше) и добавьте его в переменные окружения.
-2. В корне проекта выполните сборку отладочной версии (для быстрой разработки):
+The release APK is written to:
+
+```text
+app/build/outputs/apk/release/app-release.apk
+```
+
+### Manual build
+
+1. Install JDK 17 or newer.
+2. Build a debug APK:
+
    ```bash
    ./gradlew assembleDebug
    ```
-3. Для сборки финальной оптимизированной версии (с минификацией R8, сжатием ресурсов и весом всего **1.8 МБ**):
+
+3. Build an optimized release APK:
+
    ```bash
    ./gradlew assembleRelease
    ```
 
 ---
 
-## 📂 Структура репозитория
+## Repository structure
 
-```
+```text
 TempOrigin/
 ├── app/
 │   ├── src/main/
 │   │   ├── java/com/originos/temporigin/
-│   │   │   ├── MainActivity.kt        # Главное окно, диагностика и запуск DSU
-│   │   │   ├── SettingsActivity.kt    # Отдельное окно настроек и Shizuku
-│   │   │   └── ThemeHelper.kt         # Глобальная локализация и Material 3 темы
-│   │   ├── res/                       # Ресурсы (иконки, разметка тем)
-│   │   └── AndroidManifest.xml        # Манифест приложения с регистрацией окон
-│   ├── proguard-rules.pro             # Правила сохранения Shizuku при R8-сжатии
-│   └── build.gradle.kts               # Конфигурация компиляции модуля приложения
-├── build_apk.sh                       # Автоматический скрипт-компилятор
-├── gradle.properties                  # Оптимизация памяти (in-process компиляция)
-└── settings.gradle.kts                # Описание структуры модулей Gradle
+│   │   │   ├── MainActivity.kt
+│   │   │   ├── SettingsActivity.kt
+│   │   │   └── ThemeHelper.kt
+│   │   ├── res/
+│   │   └── AndroidManifest.xml
+│   ├── proguard-rules.pro
+│   └── build.gradle.kts
+├── build_apk.sh
+├── gradle.properties
+└── settings.gradle.kts
 ```
 
 ---
 
-## 🤝 Авторство и Telegram
+## Project and Telegram
 
-*   **Автор проекта:** `tr1xx`
-*   **Телеграм-канал с проектами:** [@tr1xx_projects](https://t.me/tr1xx_projects)
+- **Project author:** `tr1xx`
+- **Telegram channel:** [@tr1xx_projects](https://t.me/tr1xx_projects)
 
-*Разработано с заботой о пользователях OriginOS. Распространение и модификация приветствуются!*
+Created for OriginOS users. Distribution and modification are welcome.
