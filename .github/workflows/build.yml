@@ -1,0 +1,60 @@
+name: Build release APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Fetch AOSP test key
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://android.googlesource.com/platform/build/+/refs/heads/main/target/product/security/testkey.pk8?format=TEXT" | base64 --decode > "$RUNNER_TEMP/testkey.pk8"
+          curl -fsSL --retry 3 "https://android.googlesource.com/platform/build/+/refs/heads/main/target/product/security/testkey.x509.pem?format=TEXT" | base64 --decode > "$RUNNER_TEMP/testkey.x509.pem"
+          openssl pkcs8 -inform DER -in "$RUNNER_TEMP/testkey.pk8" -nocrypt -out "$RUNNER_TEMP/testkey.pem"
+          openssl pkcs12 -export \
+            -in "$RUNNER_TEMP/testkey.x509.pem" \
+            -inkey "$RUNNER_TEMP/testkey.pem" \
+            -name aosp-testkey \
+            -out "$RUNNER_TEMP/aosp-testkey.p12" \
+            -passout pass:aosp-testkey
+
+      - name: Build release APK
+        env:
+          AOSP_SIGNING_STORE_FILE: ${{ runner.temp }}/aosp-testkey.p12
+          AOSP_SIGNING_STORE_PASSWORD: aosp-testkey
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Verify APK signature
+        run: "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aosp-testkey
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

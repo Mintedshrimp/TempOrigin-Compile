@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
+val aospSigningStoreFile = providers.environmentVariable("AOSP_SIGNING_STORE_FILE").orNull
+val aospSigningStorePassword = providers.environmentVariable("AOSP_SIGNING_STORE_PASSWORD").orNull
+val useAospSigning = !aospSigningStoreFile.isNullOrBlank() && !aospSigningStorePassword.isNullOrBlank()
+
 android {
     namespace = "com.originos.temporigin"
     compileSdk = 34
@@ -20,11 +24,23 @@ android {
         }
     }
 
+    signingConfigs {
+        create("aospTest") {
+            if (useAospSigning) {
+                storeFile = file(requireNotNull(aospSigningStoreFile))
+                storePassword = requireNotNull(aospSigningStorePassword)
+                keyAlias = "aosp-testkey"
+                keyPassword = requireNotNull(aospSigningStorePassword)
+                storeType = "PKCS12"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (useAospSigning) "aospTest" else "debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
