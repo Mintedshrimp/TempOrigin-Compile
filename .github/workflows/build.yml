@@ -45,7 +45,7 @@ jobs:
           AOSP_SIGNING_STORE_FILE: ${{ runner.temp }}/aosp-testkey.p12
           AOSP_SIGNING_STORE_PASSWORD: aosp-testkey
         run: ./gradlew --no-daemon assembleRelease
-
+        
       - name: Verify APK signature
         run: "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
 
